@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocabFocus — Học Từ Vựng Khoa Học</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge">VF</span>
+        <div>
+          <h1>VocabFocus</h1>
+          <p class="subtitle">Ghi nhớ chủ động • Việt → Anh & Từ loại</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button class="tab-btn active" data-tab="practice">Luyện tập</button>
+        <button class="tab-btn" data-tab="vocab">Kho từ (<span id="total-count">0</span>)</button>
+        <button class="tab-btn" data-tab="add">+ Thêm từ</button>
+      </nav>
+
+      <button id="theme-toggle" class="icon-btn" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển giao diện">
+        <span id="theme-icon">☀️</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: LUYỆN TẬP (VIỆT -> ANH + TỪ LOẠI) -->
+    <section id="tab-practice" class="tab-panel active">
+      <div class="card practice-card">
+        <div class="practice-top">
+          <span class="pill" id="practice-counter">Câu 1 / 1</span>
+          <div class="practice-actions-top">
+            <button type="button" id="hint-btn" class="btn btn-ghost btn-sm">💡 Gợi ý</button>
+            <button type="button" id="shuffle-btn" class="btn btn-ghost btn-sm">🔀 Đổi câu</button>
+          </div>
+        </div>
+
+        <div id="empty-practice-state" class="empty-state hidden">
+          <p>Kho từ của bạn đang trống. Hãy thêm từ mới hoặc nạp bộ từ mẫu để bắt đầu luyện tập nhé!</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" id="go-add-btn">+ Thêm từ ngay</button>
+            <button type="button" class="btn btn-secondary" id="load-sample-btn">Nạp 5 từ mẫu</button>
+          </div>
+        </div>
+
+        <div id="quiz-area">
+          <div class="question-box">
+            <span class="label-muted">Nghĩa tiếng Việt</span>
+            <h2 id="question-meaning" class="meaning-text">---</h2>
+            <p id="hint-text" class="hint-box hidden"></p>
+          </div>
+
+          <form id="answer-form" autocomplete="off">
+            <div class="form-group">
+              <label for="answer-word">Nhập từ tiếng Anh</label>
+              <input
+                type="text"
+                id="answer-word"
+                placeholder="Gõ từ tiếng Anh tương ứng..."
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>Chọn từ loại (Part of Speech)</label>
+              <div class="pos-grid" id="practice-pos-group">
+                <button type="button" class="pos-chip" data-pos="noun">Noun (n)</button>
+                <button type="button" class="pos-chip" data-pos="verb">Verb (v)</button>
+                <button type="button" class="pos-chip" data-pos="adjective">Adj (adj)</button>
+                <button type="button" class="pos-chip" data-pos="adverb">Adv (adv)</button>
+                <button type="button" class="pos-chip" data-pos="phrase">Phrase / Khác</button>
+              </div>
+              <input type="hidden" id="answer-pos" required />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="check-btn" class="btn btn-primary btn-full">
+                Kiểm tra đáp án (Enter)
+              </button>
+            </div>
+          </form>
+
+          <!-- KẾT QUẢ KIỂM TRA -->
+          <div id="feedback-box" class="feedback-box hidden">
+            <div class="feedback-header">
+              <strong id="feedback-title">Kết quả</strong>
+              <button type="button" id="speak-feedback-btn" class="btn btn-ghost btn-sm">🔊 Nghe phát âm</button>
+            </div>
+            <p id="feedback-detail" class="feedback-detail"></p>
+            <div class="answer-reveal">
+              <div>
+                <span class="reveal-word" id="reveal-word"></span>
+                <span class="reveal-phonetic" id="reveal-phonetic"></span>
+                <span class="badge-pos" id="reveal-pos"></span>
+              </div>
+              <p class="reveal-example" id="reveal-example"></p>
+            </div>
+            <button type="button" id="next-question-btn" class="btn btn-primary btn-full">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KHO TỪ VỰNG -->
+    <section id="tab-vocab" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <input type="search" id="search-input" placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+          <select id="filter-pos" aria-label="Lọc theo từ loại">
+            <option value="all">Tất cả từ loại</option>
+            <option value="noun">Noun (n)</option>
+            <option value="verb">Verb (v)</option>
+            <option value="adjective">Adjective (adj)</option>
+            <option value="adverb">Adverb (adv)</option>
+            <option value="phrase">Phrase / Khác</option>
+          </select>
+        </div>
+
+        <div class="data-actions">
+          <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm">⬇ Xuất file .JSON</button>
+          <label class="btn btn-secondary btn-sm file-label">
+            ⬆ Nhập file .JSON
+            <input type="file" id="import-json-input" accept=".json" hidden />
+          </label>
+          <button type="button" id="load-sample-btn-2" class="btn btn-ghost btn-sm">+ Nạp từ mẫu</button>
+        </div>
+
+        <div id="vocab-list" class="vocab-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: THÊM TỪ MỚI -->
+    <section id="tab-add" class="tab-panel">
+      <div class="card">
+        <h2>Thêm từ vựng mới</h2>
+        <p class="muted-desc">Nhập từ tiếng Anh và bấm "Tự động tra cứu" để lấy nhanh phiên âm và ví dụ gợi ý.</p>
+
+        <form id="add-word-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="input-word">Từ tiếng Anh *</label>
+              <div class="input-with-btn">
+                <input type="text" id="input-word" placeholder="Ví dụ: resilient" required />
+                <button type="button" id="lookup-btn" class="btn btn-secondary">🔍 Tra cứu tự động</button>
+              </div>
+              <small id="lookup-status" class="status-text"></small>
+            </div>
+          </div>
+
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label for="input-meaning">Nghĩa tiếng Việt *</label>
+              <input type="text" id="input-meaning" placeholder="Ví dụ: kiên cường, mau phục hồi" required />
+            </div>
+
+            <div class="form-group">
+              <label for="input-pos">Từ loại *</label>
+              <select id="input-pos" required>
+                <option value="noun">Noun (Danh từ)</option>
+                <option value="verb">Verb (Động từ)</option>
+                <option value="adjective">Adjective (Tính từ)</option>
+                <option value="adverb">Adverb (Trạng từ)</option>
+                <option value="phrase">Phrase / Khác</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-phonetic">Phiên âm (IPA)</label>
+            <input type="text" id="input-phonetic" placeholder="Ví dụ: /rɪˈzɪl.jənt/" />
+          </div>
+
+          <div class="form-group">
+            <label for="input-example">Câu ví dụ (Ngữ cảnh)</label>
+            <textarea id="input-example" rows="2" placeholder="Ví dụ: She is resilient enough to overcome any setback."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Lưu vào kho từ vựng</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>VocabFocus • Dữ liệu lưu trực tiếp trên trình duyệt của bạn (hãy xuất file .JSON định kỳ để sao lưu).</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
